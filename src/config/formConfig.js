@@ -16,6 +16,10 @@ export const uiText = {
       'Your feedback helps us improve the canteen experience for everyone. This form takes about 2 minutes and does not require your name or employee ID.',
     anonymousNote: 'This feedback is completely anonymous.',
     selectPlaceholder: 'Select an option',
+    otherDepartmentPlaceholder: 'Enter department name',
+    otherPlaceholder: 'Please specify',
+    allOfAbove: 'All of the above',
+    selectedCount: 'selected',
     optionalLabel: '(Optional)',
     requiredError: 'This field is required',
     submitButton: 'Submit Feedback',
@@ -36,6 +40,10 @@ export const uiText = {
       'आपका फीडबैक हमें कैंटीन की सुविधाओं को बेहतर बनाने में मदद करता है। इस फॉर्म को भरने में लगभग 2 मिनट लगते हैं और इसके लिए आपका नाम या कर्मचारी आईडी आवश्यक नहीं है।',
     anonymousNote: 'यह फीडबैक पूर्णतः गुमनाम (anonymous) है।',
     selectPlaceholder: 'विकल्प चुनें',
+    otherDepartmentPlaceholder: 'विभाग का नाम लिखें',
+    otherPlaceholder: 'कृपया लिखें',
+    allOfAbove: 'उपरोक्त सभी',
+    selectedCount: 'चयनित',
     optionalLabel: '(वैकल्पिक)',
     requiredError: 'यह फ़ील्ड आवश्यक है',
     submitButton: 'फीडबैक सबमिट करें',
@@ -51,11 +59,12 @@ export const uiText = {
 };
 
 // `id` must match the column name in the `canteen_feedback` Supabase table.
-export const questions = [
+const baseQuestions = [
   {
     id: 'department',
     number: 1,
     type: 'select',
+    single: true,
     required: true,
     label: {
       en: 'Which department do you work in?',
@@ -68,7 +77,8 @@ export const questions = [
       { value: 'Electrical', en: 'Electrical', hi: 'इलेक्ट्रिकल' },
       { value: 'Stores', en: 'Stores', hi: 'स्टोर' },
       { value: 'Dispatch', en: 'Dispatch', hi: 'डिस्पैच' },
-      { value: 'Administration', en: 'Administration', hi: 'प्रशासन' },
+      { value: 'Admin', en: 'Admin', hi: 'प्रशासन (Admin)' },
+      { value: 'Automobile', en: 'Automobile', hi: 'ऑटोमोबाइल' },
       { value: 'Security', en: 'Security', hi: 'सिक्योरिटी' },
       { value: 'Other', en: 'Other', hi: 'अन्य' },
     ],
@@ -77,6 +87,7 @@ export const questions = [
     id: 'employee_type',
     number: 2,
     type: 'select',
+    single: true,
     required: true,
     label: {
       en: 'Are you an employee or a worker?',
@@ -85,6 +96,7 @@ export const questions = [
     options: [
       { value: 'Employee', en: 'Employee', hi: 'कर्मचारी' },
       { value: 'Worker', en: 'Worker', hi: 'श्रमिक' },
+      { value: 'Other', en: 'Other', hi: 'अन्य' },
     ],
   },
   {
@@ -100,7 +112,6 @@ export const questions = [
       { value: 'Breakfast', en: 'Breakfast', hi: 'नाश्ता' },
       { value: 'Lunch', en: 'Lunch', hi: 'दोपहर का भोजन' },
       { value: 'Dinner', en: 'Dinner', hi: 'रात्रि का भोजन' },
-      { value: 'All', en: 'All', hi: 'सभी' },
     ],
   },
   {
@@ -280,7 +291,6 @@ export const questions = [
       { value: 'Food Variety', en: 'Food Variety', hi: 'भोजन की वैरायटी' },
       { value: 'Drinking Water Facility', en: 'Drinking Water Facility', hi: 'पीने के पानी की व्यवस्था' },
       { value: 'Seating Arrangement', en: 'Seating Arrangement', hi: 'बैठने की व्यवस्था' },
-      { value: 'Other', en: 'Other', hi: 'अन्य' },
     ],
   },
   {
@@ -315,7 +325,20 @@ export const questions = [
   },
 ];
 
+export const ALL_VALUE = 'All of the above';
+export const VALUE_SEPARATOR = ', ';
+
+// Every dropdown is multi-select; the form state holds an array of selected values.
+export const questions = baseQuestions;
+
+export const OTHER_VALUE = 'Other';
+export const otherKey = (id) => `${id}_other`;
+
 export const initialFormState = questions.reduce((state, question) => {
-  state[question.id] = '';
+  if (question.type !== 'select') state[question.id] = '';
+  else if (question.single) {
+    state[question.id] = '';
+    state[otherKey(question.id)] = '';
+  } else state[question.id] = [];
   return state;
 }, {});

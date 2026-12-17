@@ -7,9 +7,9 @@ import './App.css';
 const LANG_STORAGE_KEY = 'ska_canteen_feedback_lang';
 
 function getInitialLang() {
-  if (typeof window === 'undefined') return 'en';
+  if (typeof window === 'undefined') return 'hi';
   const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
-  return stored === 'hi' ? 'hi' : 'en';
+  return stored === 'en' ? 'en' : 'hi';
 }
 
 export default function App() {

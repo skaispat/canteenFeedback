@@ -323,3 +323,26 @@
     padding: 28px 24px;
   }
 }
+
+/* Multi-select dropdown */
+.multi__toggle { text-align: left; cursor: pointer; width: 100%; }
+.multi__placeholder { color: var(--text-muted); }
+.multi__panel {
+  margin-top: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(15, 42, 74, 0.12);
+}
+.multi__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.multi__option:hover { background: var(--bg-page); }
+.multi__option--all { font-weight: 600; border-bottom: 1px solid var(--border-color); }
+.multi__option input { width: 18px; height: 18px; accent-color: var(--brand-amber); }

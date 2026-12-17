@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { questions, uiText, initialFormState } from '../config/formConfig';
+import { questions, uiText, initialFormState, ALL_VALUE, VALUE_SEPARATOR, OTHER_VALUE, otherKey } from '../config/formConfig';
 import { supabase } from '../lib/supabaseClient';
 import DropdownField from './DropdownField';
 import TextAreaField from './TextAreaField';
@@ -33,7 +33,11 @@ export default function FeedbackForm({ lang }) {
   const validate = () => {
     const nextErrors = {};
     questions.forEach((q) => {
-      if (q.required && !formData[q.id].trim()) {
+      const v = formData[q.id];
+      const empty = Array.isArray(v) ? v.length === 0 : !v.trim();
+      if (q.required && empty) {
+        nextErrors[q.id] = t.requiredError;
+      } else if (q.single && v === OTHER_VALUE && !formData[otherKey(q.id)].trim()) {
         nextErrors[q.id] = t.requiredError;
       }
     });
@@ -55,21 +59,33 @@ export default function FeedbackForm({ lang }) {
 
     setStatus(STATUS.SUBMITTING);
 
+    const answer = (id) => {
+      const q = questions.find((x) => x.id === id);
+      const selected = formData[id];
+      if (q.single) {
+        return selected === OTHER_VALUE
+          ? `${OTHER_VALUE}: ${formData[otherKey(id)].trim()}`
+          : selected;
+      }
+      if (selected.length === q.options.length) return ALL_VALUE;
+      return selected.join(VALUE_SEPARATOR);
+    };
+
     const payload = {
-      department: formData.department,
-      employee_type: formData.employee_type,
-      meal_type: formData.meal_type,
-      food_taste: formData.food_taste,
-      food_quality: formData.food_quality,
-      food_quantity: formData.food_quantity,
-      food_variety: formData.food_variety,
-      canteen_cleanliness: formData.canteen_cleanliness,
-      utensils_cleanliness: formData.utensils_cleanliness,
-      drinking_water: formData.drinking_water,
-      seating_arrangement: formData.seating_arrangement,
-      food_timing: formData.food_timing,
-      overall_satisfaction: formData.overall_satisfaction,
-      improvement_area: formData.improvement_area,
+      department: answer('department'),
+      employee_type: answer('employee_type'),
+      meal_type: answer('meal_type'),
+      food_taste: answer('food_taste'),
+      food_quality: answer('food_quality'),
+      food_quantity: answer('food_quantity'),
+      food_variety: answer('food_variety'),
+      canteen_cleanliness: answer('canteen_cleanliness'),
+      utensils_cleanliness: answer('utensils_cleanliness'),
+      drinking_water: answer('drinking_water'),
+      seating_arrangement: answer('seating_arrangement'),
+      food_timing: answer('food_timing'),
+      overall_satisfaction: answer('overall_satisfaction'),
+      improvement_area: answer('improvement_area'),
       new_food_items: formData.new_food_items.trim() || null,
       biggest_problem: formData.biggest_problem.trim() || null,
       suggestions: formData.suggestions.trim() || null,
@@ -107,9 +123,11 @@ export default function FeedbackForm({ lang }) {
             question={question}
             lang={lang}
             value={formData[question.id]}
+            otherValue={formData[otherKey(question.id)]}
             error={errors[question.id]}
             onChange={handleChange}
             selectPlaceholder={t.selectPlaceholder}
+            t={t}
           />
         ) : (
           <TextAreaField
