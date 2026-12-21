@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Header from './components/Header';
 import FeedbackForm from './components/FeedbackForm';
+import ReviewsView from './components/ReviewsView';
 import { uiText } from './config/formConfig';
 import './App.css';
 
@@ -14,6 +15,7 @@ function getInitialLang() {
 
 export default function App() {
   const [lang, setLang] = useState(getInitialLang);
+  const [showReviews, setShowReviews] = useState(false);
   const t = uiText[lang];
 
   const toggleLang = () => {
@@ -24,14 +26,25 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header lang={lang} onToggleLang={toggleLang} />
+      <Header
+        lang={lang}
+        onToggleLang={toggleLang}
+        showReviews={showReviews}
+        onToggleReviews={() => setShowReviews((prev) => !prev)}
+      />
 
       <main className="app-main">
         <div className="app-container">
-          <p className="app-intro">{t.intro}</p>
-          <p className="app-anonymous-note">{t.anonymousNote}</p>
+          {showReviews ? (
+            <ReviewsView lang={lang} onBack={() => setShowReviews(false)} />
+          ) : (
+            <>
+              <p className="app-intro">{t.intro}</p>
+              <p className="app-anonymous-note">{t.anonymousNote}</p>
 
-          <FeedbackForm lang={lang} />
+              <FeedbackForm lang={lang} />
+            </>
+          )}
         </div>
       </main>
 
